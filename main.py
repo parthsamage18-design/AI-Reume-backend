@@ -13,6 +13,7 @@ import re
 import hashlib
 import uuid
 import secrets
+from analysis import analyze_resume as run_resume_analysis
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -256,6 +257,8 @@ async def analyze_resume(
     resume_text = extract_text(resume.filename, content)
     if not resume_text.strip():
         raise HTTPException(status_code=400, detail="No readable text found in the resume")
+
+    return run_resume_analysis(resume_text, job_description)
 
     resume_skills = find_extended_skills(resume_text)
     target_role = infer_target_role(resume_text, job_description)
