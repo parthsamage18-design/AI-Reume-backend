@@ -6,6 +6,7 @@ from pydantic import BaseModel, EmailStr
 import io
 import sqlite3
 from pathlib import Path
+import os
 
 import re
 import hashlib
@@ -14,9 +15,17 @@ import secrets
 
 app = FastAPI(title="ResumeAI API", version="1.0.0")
 
+frontend_url = os.getenv("FRONTEND_URL", "https://ai-reume-scan.vercel.app")
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        frontend_url,
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
