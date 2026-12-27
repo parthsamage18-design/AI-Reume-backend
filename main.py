@@ -7,11 +7,38 @@ import io
 import sqlite3
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 
-import re
-import hashlib
-import uuid
-import secrets
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+SKILLS = {
+    "python", "javascript", "typescript", "react", "node.js", "sql", "postgresql",
+    "mongodb", "fastapi", "django", "flask", "docker", "kubernetes", "aws", "azure",
+    "git", "rest api", "graphql", "html", "css", "tailwind", "machine learning",
+    "data analysis", "excel", "communication", "leadership", "project management",
+}
+
+ROLE_PATTERNS = {
+    "Software Engineer": [r"software engineer", r"software developer", r"full[- ]stack developer", r"backend developer", r"frontend developer"],
+    "Data Analyst": [r"data analyst", r"business analyst", r"data analytics", r"reporting analyst"],
+    "Data Scientist": [r"data scientist", r"machine learning engineer", r"artificial intelligence", r"deep learning"],
+    "Project Manager": [r"project manager", r"project management", r"scrum master", r"program manager"],
+    "DevOps Engineer": [r"devops", r"site reliability", r"platform engineer", r"cloud engineer"],
+    "QA Engineer": [r"quality assurance", r"qa engineer", r"test engineer", r"software tester"],
+    "Web Developer": [r"web developer", r"wordpress", r"react developer", r"frontend"],
+}
+
+ROLE_SKILLS = {
+    "Software Engineer": ["python", "javascript", "typescript", "react", "node.js", "sql", "git", "rest api", "docker"],
+    "Data Analyst": ["sql", "excel", "data analysis", "python", "communication", "project management"],
+    "Data Scientist": ["python", "machine learning", "sql", "data analysis", "statistics", "tensorflow", "pandas"],
+    "Project Manager": ["project management", "leadership", "communication", "excel", "agile", "jira"],
+    "DevOps Engineer": ["docker", "kubernetes", "aws", "azure", "linux", "git", "ci/cd", "terraform"],
+    "QA Engineer": ["testing", "selenium", "automation", "jira", "sql", "python", "communication"],
+    "Web Developer": ["html", "css", "javascript", "react", "typescript", "git", "rest api"],
+}
+
+ALL_ROLE_SKILLS = set(SKILLS) | {"statistics", "tensorflow", "pandas", "agile", "jira", "linux", "ci/cd", "terraform", "testing", "selenium", "automation"}
 
 app = FastAPI(title="ResumeAI API", version="1.0.0")
 
@@ -93,36 +120,6 @@ def require_user(authorization: str | None = Header(default=None)) -> dict:
         if not email:
             raise HTTPException(status_code=401, detail="Your session has expired")
     return public_user(email["email"])
-
-
-SKILLS = {
-    "python", "javascript", "typescript", "react", "node.js", "sql", "postgresql",
-    "mongodb", "fastapi", "django", "flask", "docker", "kubernetes", "aws", "azure",
-    "git", "rest api", "graphql", "html", "css", "tailwind", "machine learning",
-    "data analysis", "excel", "communication", "leadership", "project management",
-}
-
-ROLE_PATTERNS = {
-    "Software Engineer": [r"software engineer", r"software developer", r"full[- ]stack developer", r"backend developer", r"frontend developer"],
-    "Data Analyst": [r"data analyst", r"business analyst", r"data analytics", r"reporting analyst"],
-    "Data Scientist": [r"data scientist", r"machine learning engineer", r"artificial intelligence", r"deep learning"],
-    "Project Manager": [r"project manager", r"project management", r"scrum master", r"program manager"],
-    "DevOps Engineer": [r"devops", r"site reliability", r"platform engineer", r"cloud engineer"],
-    "QA Engineer": [r"quality assurance", r"qa engineer", r"test engineer", r"software tester"],
-    "Web Developer": [r"web developer", r"wordpress", r"react developer", r"frontend"],
-}
-
-ROLE_SKILLS = {
-    "Software Engineer": ["python", "javascript", "typescript", "react", "node.js", "sql", "git", "rest api", "docker"],
-    "Data Analyst": ["sql", "excel", "data analysis", "python", "communication", "project management"],
-    "Data Scientist": ["python", "machine learning", "sql", "data analysis", "statistics", "tensorflow", "pandas"],
-    "Project Manager": ["project management", "leadership", "communication", "excel", "agile", "jira"],
-    "DevOps Engineer": ["docker", "kubernetes", "aws", "azure", "linux", "git", "ci/cd", "terraform"],
-    "QA Engineer": ["testing", "selenium", "automation", "jira", "sql", "python", "communication"],
-    "Web Developer": ["html", "css", "javascript", "react", "typescript", "git", "rest api"],
-}
-
-ALL_ROLE_SKILLS = set(SKILLS) | {"statistics", "tensorflow", "pandas", "agile", "jira", "linux", "ci/cd", "terraform", "testing", "selenium", "automation"}
 
 
 def infer_target_role(resume_text: str, job_description: str) -> str:
