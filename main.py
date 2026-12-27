@@ -42,7 +42,7 @@ ALL_ROLE_SKILLS = set(SKILLS) | {"statistics", "tensorflow", "pandas", "agile", 
 
 app = FastAPI(title="ResumeAI API", version="1.0.0")
 
-frontend_url = os.getenv("FRONTEND_URL", "https://ai-reume-scan.vercel.app")
+frontend_url = os.getenv("FRONTEND_URL", "https://ai-reume-scan.vercel.app").strip().rstrip("/")
 
 app.add_middleware(
     CORSMiddleware,
