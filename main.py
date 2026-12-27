@@ -8,6 +8,11 @@ import sqlite3
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+import tempfile
+import re
+import hashlib
+import uuid
+import secrets
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -58,7 +63,9 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-DB_PATH = Path(__file__).resolve().parent / "resumeai.db"
+# SQLite deployment database: Vercel's project directory is read-only.
+# /tmp is writable during a serverless function instance.
+DB_PATH = Path(tempfile.gettempdir()) / "resumeai.db"
 
 
 def get_db():
